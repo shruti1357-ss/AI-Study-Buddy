@@ -1,0 +1,118 @@
+{% extends 'study/layouts/dashboard_base.html' %}
+
+{% block title %}Upload Notes - AI Study Buddy{% endblock %}
+{% block header_title %}Manage Notes{% endblock %}
+
+{% block workspace_content %}
+<div class="row g-4 animated-fade-in">
+    <!-- Upload Form Column -->
+    <div class="col-lg-5">
+        <div class="glass-card">
+            <h4 class="text-white mb-3"><i class="fa-solid fa-file-arrow-up text-primary me-2"></i>Upload Study Notes</h4>
+            <p class="text-secondary small mb-4">Upload your textbook chapters, class syllabi, or lecture outlines. Supported formats: **PDF (.pdf)** and **Word (.docx)**.</p>
+            
+            <form method="POST" enctype="multipart/form-data" class="needs-validation">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="{{ form.title.id_for_label }}" class="form-label text-secondary small">Notes Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-4">
+                    <label for="{{ form.file.id_for_label }}" class="form-label text-secondary small">Choose File</label>
+                    {{ form.file }}
+                    {% if form.file.errors %}
+                        <div class="text-danger small mt-1">{{ form.file.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <button type="submit" class="btn btn-primary-grad w-100 py-2.5">
+                    <i class="fa-solid fa-upload me-1"></i> Upload and Extract Text
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Uploaded Notes List Column -->
+    <div class="col-lg-7">
+        <div class="glass-card">
+            <h4 class="text-white mb-4"><i class="fa-solid fa-folder-open text-secondary me-2"></i>Your Study Notes</h4>
+            
+            {% if notes_list %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle border-secondary border-opacity-10 mb-0">
+                        <thead>
+                            <tr class="text-secondary border-bottom border-secondary border-opacity-25 small">
+                                <th scope="col" class="py-3">Title</th>
+                                <th scope="col" class="py-3">Type</th>
+                                <th scope="col" class="py-3">Date Uploaded</th>
+                                <th scope="col" class="py-3 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for note in notes_list %}
+                                <tr class="border-bottom border-secondary border-opacity-10">
+                                    <td class="py-3 fw-medium text-white truncate-text" style="max-width: 200px;">
+                                        <i class="fa-solid {% if '.pdf' in note.file.name %}fa-file-pdf text-danger{% else %}fa-file-word text-primary{% endif %} me-2"></i>
+                                        {{ note.title }}
+                                    </td>
+                                    <td class="py-3">
+                                        {% if '.pdf' in note.file.name %}
+                                            <span class="badge badge-glow-amber uppercase small">PDF</span>
+                                        {% else %}
+                                            <span class="badge badge-glow-indigo uppercase small">DOCX</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-3 text-secondary small">
+                                        {{ note.uploaded_at|date:"M d, Y H:i" }}
+                                    </td>
+                                    <td class="py-3 text-end">
+                                        <div class="d-inline-flex gap-2">
+                                            <a href="{{ note.file.url }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Download Original File">
+                                                <i class="fa-solid fa-download"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ note.id }}" title="Delete notes">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Delete Confirmation Modal -->
+                                <div class="modal fade" id="deleteModal{{ note.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content bg-secondary text-white border-secondary">
+                                            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                                                <h5 class="modal-title"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Delete Notes?</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body py-4">
+                                                <p>Are you sure you want to delete the study notes <strong>"{{ note.title }}"</strong>?</p>
+                                                <p class="small text-danger mb-0">Warning: This will delete all associated AI summaries, chatbot logs, quizzes, and flashcards permanently.</p>
+                                            </div>
+                                            <div class="modal-footer border-top border-secondary border-opacity-25">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <a href="{% url 'study:delete_notes' note.id %}" class="btn btn-sm btn-danger">Confirm Delete</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="text-muted mb-3"><i class="fa-solid fa-file-circle-question fs-1 text-secondary"></i></div>
+                    <h5 class="text-white">No Notes Found</h5>
+                    <p class="text-secondary small mb-0">Use the form on the left to upload your first notes file.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

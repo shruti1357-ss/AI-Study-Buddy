@@ -1,0 +1,115 @@
+{% extends 'study/layouts/base.html' %}
+
+{% block title %}Contact Us - AI Study Buddy{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background: radial-gradient(circle at 90% 80%, rgba(20, 184, 166, 0.1) 0%, transparent 40%);">
+    <div class="container py-4 animated-fade-in">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="glass-card p-5">
+                    <div class="row g-5">
+                        <!-- Contact Info Column -->
+                        <div class="col-md-5 d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="badge badge-glow-teal px-3 py-2 rounded-pill mb-3">Support</span>
+                                <h1 class="text-white fw-bold font-heading mb-3">Get in Touch</h1>
+                                <p class="text-secondary">Have questions, feedback, or need assistance? Fill out the contact form, and our support team will get back to you shortly.</p>
+                            </div>
+                            
+                            <div class="my-4">
+                                <div class="d-flex align-items-center gap-3 mb-4">
+                                    <div class="bg-primary bg-opacity-20 text-primary rounded d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
+                                        <i class="fa-solid fa-envelope fs-5"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-white mb-0">Email Support</h6>
+                                        <span class="small text-muted">support@aistudybuddy.com</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="bg-secondary bg-opacity-20 text-secondary rounded d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
+                                        <i class="fa-solid fa-map-location-dot fs-5"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-white mb-0">HQ Location</h6>
+                                        <span class="small text-muted">Jamshedpur, Jharkhand, India</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <hr class="border-secondary border-opacity-25 my-3">
+                                <p class="small text-muted mb-0">We typically reply within 24 hours of receiving your contact ticket.</p>
+                            </div>
+                        </div>
+
+                        <!-- Form Column -->
+                        <div class="col-md-7 border-start border-secondary border-opacity-25 ps-md-5">
+                            <h3 class="text-white font-heading mb-4">Send Message</h3>
+                            <form method="POST" action="{% url 'study:contact' %}" class="needs-validation" novalidate>
+                                {% csrf_token %}
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.name.id_for_label }}" class="form-label text-secondary">Full Name</label>
+                                    {{ form.name }}
+                                    {% if form.name.errors %}
+                                        <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label text-secondary">Email Address</label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                        <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="{{ form.message.id_for_label }}" class="form-label text-secondary">Your Message</label>
+                                    {{ form.message }}
+                                    {% if form.message.errors %}
+                                        <div class="text-danger small mt-1">{{ form.message.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary-grad w-100 py-3">
+                                    <i class="fa-solid fa-paper-plane me-2"></i> Submit Inquiry
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <hr class="border-secondary border-opacity-25 my-5">
+
+                    <!-- Map Section -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <div class="bg-secondary bg-opacity-20 text-secondary rounded d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                                    <i class="fa-solid fa-map-location-dot fs-6"></i>
+                                </div>
+                                <h4 class="text-white font-heading mb-0">Find Us in Jamshedpur</h4>
+                            </div>
+                            <div class="position-relative overflow-hidden rounded-3 border border-secondary border-opacity-25 shadow-lg" style="height: 350px;">
+                                <iframe 
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d58838.56382020286!2d86.1362846486328!3d22.801510400000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f5e31c28060efd%3A0x386d926399b15f2b!2sJamshedpur%2C%20Jharkhand!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" 
+                                    width="100%" 
+                                    height="100%" 
+                                    style="border:0; position:absolute; top:0; left:0; filter: grayscale(1) invert(0.9) contrast(1.2) brightness(0.9);" 
+                                    allowfullscreen="" 
+                                    loading="lazy" 
+                                    referrerpolicy="no-referrer-when-downgrade">
+                                </iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

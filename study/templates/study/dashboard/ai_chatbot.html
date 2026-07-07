@@ -1,0 +1,239 @@
+{% extends 'study/layouts/dashboard_base.html' %}
+
+{% block title %}AI Chatbot - AI Study Buddy{% endblock %}
+{% block header_title %}AI Doubt Solver{% endblock %}
+
+{% block workspace_content %}
+<div class="row g-4 animated-fade-in">
+    <!-- Notes Selection Panel -->
+    <div class="col-lg-4">
+        <div class="glass-card">
+            <h4 class="text-white mb-3"><i class="fa-solid fa-robot text-primary me-2"></i>Select Context</h4>
+            <p class="text-secondary small mb-4">Choose a set of uploaded notes. The AI chatbot will constrain its answers strictly to the contents of the chosen document.</p>
+            
+            <form method="GET" action="{% url 'study:ai_chatbot' %}" id="chatbot-context-form">
+                <div class="mb-4">
+                    <label for="note-select" class="form-label text-secondary small">Choose Study Notes</label>
+                    <select name="note" id="note-select" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Choose Notes --</option>
+                        {% for note in notes_list %}
+                            <option value="{{ note.id }}" {% if selected_note.id == note.id %}selected{% endif %}>{{ note.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+            
+            {% if selected_note %}
+                <div class="border-top border-secondary border-opacity-25 pt-3 mt-3">
+                    <div class="d-flex align-items-center text-warning mb-2 small">
+                        <i class="fa-solid fa-shield-halved me-2"></i>
+                        <span>Context Lock Active</span>
+                    </div>
+                    <p class="text-secondary small mb-0">The chatbot is strictly locked to <strong>"{{ selected_note.title }}"</strong>. Questions outside this document will be politely deflected by the AI.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Chat Console Panel -->
+    <div class="col-lg-8">
+        {% if selected_note %}
+            <div class="chat-container">
+                <!-- Chat Header -->
+                <div class="d-flex justify-content-between align-items-center p-3 border-bottom border-secondary border-opacity-25" style="background: rgba(17, 24, 39, 0.9); border-radius: 16px 16px 0 0;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-comments text-primary"></i>
+                        <span class="text-white fw-medium small">Chat: {{ selected_note.title }}</span>
+                    </div>
+                    {% if history %}
+                        <a href="{% url 'study:clear_chatbot_history' selected_note.id %}" class="btn btn-sm btn-outline-danger py-1 px-2.5" style="font-size: 0.75rem;">
+                            <i class="fa-solid fa-trash-can me-1"></i> Clear Chat
+                        </a>
+                    {% endif %}
+                </div>
+                <!-- Chat History Window -->
+                <div class="chat-history" id="chat-history-window" style="border-radius: 0;">
+                    <!-- Welcome AI message -->
+                    <div class="chat-message ai">
+                        <div class="message-bubble rounded-3 shadow">
+                            <p class="mb-0">Hello! I have fully indexed and analyzed your notes: <strong>"{{ selected_note.title }}"</strong>.</p>
+                            <p class="mb-0 mt-1.5 small text-muted">Ask me anything about these notes. I will only answer questions based on the content inside this document.</p>
+                        </div>
+                    </div>
+
+                    <!-- Past DB History -->
+                    {% for chat in history %}
+                        <!-- User message -->
+                        <div class="chat-message user">
+                            <div class="message-bubble rounded-3 shadow">
+                                <p class="mb-0">{{ chat.message }}</p>
+                            </div>
+                        </div>
+                        <!-- AI Response -->
+                        <div class="chat-message ai">
+                            <div class="message-bubble rounded-3 shadow ai-markdown-content">
+                                {{ chat.response }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Input Field Area -->
+                <div class="chat-input-area">
+                    <form id="chat-input-form" onsubmit="sendChatMessage(event)">
+                        <div class="input-group">
+                            <input type="text" id="chat-input-text" class="form-control bg-dark text-white border-secondary" placeholder="Ask a question about '{{ selected_note.title }}'..." required autocomplete="off">
+                            <button type="submit" class="btn btn-primary-grad" id="chat-send-btn">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <!-- Context selection placeholder -->
+            <div class="glass-card py-5 text-center">
+                <div class="text-muted mb-3"><i class="fa-solid fa-robot fs-1 text-secondary"></i></div>
+                <h5 class="text-white">Doubt Solver Offline</h5>
+                <p class="text-secondary small mb-0">Please choose a study notes file from the sidebar context panel to begin your chat session.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Marked.js for rendering AI markdown outputs beautifully -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% if selected_note %}
+<script>
+    // Scroll chat history to the bottom on load
+    const historyWindow = document.getElementById('chat-history-window');
+    
+    function scrollToBottom() {
+        if(historyWindow) {
+            historyWindow.scrollTop = historyWindow.scrollHeight;
+        }
+    }
+
+    // Render all existing AI markdown bubbles to proper HTML
+    document.addEventListener('DOMContentLoaded', () => {
+        const aiBubbles = document.getElementsByClassName('ai-markdown-content');
+        for (let bubble of aiBubbles) {
+            const rawContent = bubble.innerHTML;
+            // Decode any escaped HTML characters safely before markdown parsing
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawContent.trim();
+            const textContent = tempDiv.textContent || tempDiv.innerText || "";
+            bubble.innerHTML = marked.parse(textContent);
+        }
+        scrollToBottom();
+    });
+
+    async function sendChatMessage(event) {
+        event.preventDefault();
+        
+        const textInput = document.getElementById('chat-input-text');
+        const sendBtn = document.getElementById('chat-send-btn');
+        const userMsg = textInput.value.trim();
+        
+        if(!userMsg) return;
+        
+        // Append user bubble immediately
+        appendMessageBubble('user', userMsg);
+        
+        // Reset input box
+        textInput.value = "";
+        textInput.focus();
+        scrollToBottom();
+
+        // Disable elements while loading
+        textInput.disabled = true;
+        sendBtn.disabled = true;
+
+        // Append typing indicator bubble
+        const typingBubbleId = appendTypingIndicator();
+        scrollToBottom();
+
+        try {
+            const response = await fetch("{% url 'study:chatbot_message' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: JSON.stringify({
+                    note_id: "{{ selected_note.id }}",
+                    message: userMsg
+                })
+            });
+
+            const data = await response.json();
+            
+            // Remove typing indicator
+            removeTypingIndicator(typingBubbleId);
+
+            if(response.ok) {
+                // Append AI bubble with markdown response
+                appendMessageBubble('ai', data.response);
+            } else {
+                appendMessageBubble('ai', `Sorry, I encountered an error: ${data.error || 'Unknown error'}`);
+            }
+        } catch (err) {
+            removeTypingIndicator(typingBubbleId);
+            appendMessageBubble('ai', `Connection error: Could not contact server. Please verify connections.`);
+        } finally {
+            textInput.disabled = false;
+            sendBtn.disabled = false;
+            textInput.focus();
+            scrollToBottom();
+        }
+    }
+
+    function appendMessageBubble(sender, text) {
+        const bubble = document.createElement('div');
+        bubble.className = `chat-message ${sender}`;
+        
+        const inner = document.createElement('div');
+        inner.className = "message-bubble rounded-3 shadow";
+        
+        if (sender === 'ai') {
+            inner.innerHTML = marked.parse(text);
+        } else {
+            inner.textContent = text;
+        }
+        
+        bubble.appendChild(inner);
+        historyWindow.appendChild(bubble);
+    }
+
+    function appendTypingIndicator() {
+        const bubbleId = `typing-${Date.now()}`;
+        
+        const bubble = document.createElement('div');
+        bubble.className = "chat-message ai";
+        bubble.id = bubbleId;
+        
+        const inner = document.createElement('div');
+        inner.className = "message-bubble rounded-3 shadow text-muted d-flex align-items-center gap-1";
+        inner.innerHTML = `
+            <span>AI is reading notes</span>
+            <span class="spinner-grow spinner-grow-sm text-secondary" role="status" style="width: 6px; height: 6px; animation-duration: 0.8s;"></span>
+            <span class="spinner-grow spinner-grow-sm text-secondary" role="status" style="width: 6px; height: 6px; animation-duration: 0.8s; animation-delay: 0.2s;"></span>
+            <span class="spinner-grow spinner-grow-sm text-secondary" role="status" style="width: 6px; height: 6px; animation-duration: 0.8s; animation-delay: 0.4s;"></span>
+        `;
+        
+        bubble.appendChild(inner);
+        historyWindow.appendChild(bubble);
+        return bubbleId;
+    }
+
+    function removeTypingIndicator(bubbleId) {
+        const bubble = document.getElementById(bubbleId);
+        if(bubble) {
+            bubble.remove();
+        }
+    }
+</script>
+{% endif %}
+{% endblock %}

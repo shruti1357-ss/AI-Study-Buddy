@@ -1,0 +1,126 @@
+{% extends 'study/layouts/dashboard_base.html' %}
+
+{% block title %}Dashboard Overview - AI Study Buddy{% endblock %}
+{% block header_title %}Workspace Overview{% endblock %}
+
+{% block workspace_content %}
+<div class="row g-4 mb-5 animated-fade-in">
+    <!-- Notes Card -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="glass-card h-100 d-flex align-items-center justify-content-between p-4" style="border-left: 4px solid var(--primary);">
+            <div>
+                <span class="text-secondary small fw-medium uppercase">Total Notes</span>
+                <h2 class="text-white fw-bold display-6 mt-1 mb-0">{{ notes_count }}</h2>
+            </div>
+            <div class="rounded-3 p-3" style="background-color: rgba(99, 102, 241, 0.15); color: var(--primary);">
+                <i class="fa-solid fa-file-pdf fs-3"></i>
+            </div>
+        </div>
+    </div>
+    <!-- Summaries Card -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="glass-card h-100 d-flex align-items-center justify-content-between p-4" style="border-left: 4px solid var(--secondary);">
+            <div>
+                <span class="text-secondary small fw-medium uppercase">AI Summaries</span>
+                <h2 class="text-white fw-bold display-6 mt-1 mb-0">{{ summaries_count }}</h2>
+            </div>
+            <div class="rounded-3 p-3" style="background-color: rgba(20, 184, 166, 0.15); color: var(--secondary);">
+                <i class="fa-solid fa-file-invoice fs-3"></i>
+            </div>
+        </div>
+    </div>
+    <!-- Quizzes Card -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="glass-card h-100 d-flex align-items-center justify-content-between p-4" style="border-left: 4px solid var(--accent);">
+            <div>
+                <span class="text-secondary small fw-medium uppercase">Quizzes Created</span>
+                <h2 class="text-white fw-bold display-6 mt-1 mb-0">{{ quizzes_count }}</h2>
+            </div>
+            <div class="rounded-3 p-3" style="background-color: rgba(245, 158, 11, 0.15); color: var(--accent);">
+                <i class="fa-solid fa-circle-question fs-3"></i>
+            </div>
+        </div>
+    </div>
+    <!-- Flashcards Card -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="glass-card h-100 d-flex align-items-center justify-content-between p-4" style="border-left: 4px solid #ec4899;">
+            <div>
+                <span class="text-secondary small fw-medium uppercase">Flashcard Decks</span>
+                <h2 class="text-white fw-bold display-6 mt-1 mb-0">{{ flashcards_count }}</h2>
+            </div>
+            <div class="rounded-3 p-3" style="background-color: rgba(236, 72, 153, 0.15); color: #ec4899;">
+                <i class="fa-solid fa-layer-group fs-3"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 animated-fade-in" style="animation-delay: 0.1s;">
+    <!-- Quick Actions -->
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <h4 class="text-white mb-4"><i class="fa-solid fa-bolt text-warning me-2"></i>Quick Actions</h4>
+            
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <a href="{% url 'study:upload_notes' %}" class="btn d-block text-start p-3 glass-card bg-opacity-10 hover-border-primary text-decoration-none">
+                        <i class="fa-solid fa-file-arrow-up text-primary fs-4 mb-2"></i>
+                        <h6 class="text-white mb-1">Upload Notes</h6>
+                        <span class="small text-secondary">Upload new PDF or DOCX notes</span>
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <a href="{% url 'study:ai_summary' %}" class="btn d-block text-start p-3 glass-card bg-opacity-10 hover-border-secondary text-decoration-none">
+                        <i class="fa-solid fa-file-lines text-secondary fs-4 mb-2"></i>
+                        <h6 class="text-white mb-1">Generate Summary</h6>
+                        <span class="small text-secondary">Get bullet points and concepts</span>
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <a href="{% url 'study:quiz_generator' %}" class="btn d-block text-start p-3 glass-card bg-opacity-10 hover-border-warning text-decoration-none">
+                        <i class="fa-solid fa-circle-question text-warning fs-4 mb-2"></i>
+                        <h6 class="text-white mb-1">Practice Quiz</h6>
+                        <span class="small text-secondary">Generate MCQ quizzes with AI</span>
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <a href="{% url 'study:ai_chatbot' %}" class="btn d-block text-start p-3 glass-card bg-opacity-10 hover-border-info text-decoration-none">
+                        <i class="fa-solid fa-robot text-info fs-4 mb-2"></i>
+                        <h6 class="text-white mb-1">Chat with AI</h6>
+                        <span class="small text-secondary">Ask doubts based on your notes</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Stream -->
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <h4 class="text-white mb-4"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Recent Activity</h4>
+            
+            {% if activities %}
+                <div class="position-relative ps-3 border-start border-secondary border-opacity-25 ms-2">
+                    {% for act in activities %}
+                        <div class="position-relative mb-4">
+                            <!-- Indicator node -->
+                            <div class="position-absolute bg-{{ act.color }} rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 28px; height: 28px; left: -29px; top: 0; transform: translateX(-50%); box-shadow: 0 0 8px rgba(0,0,0,0.5);">
+                                <i class="fa-solid {{ act.icon }} small" style="font-size: 0.75rem;"></i>
+                            </div>
+                            <div class="ps-3">
+                                <h6 class="text-white mb-0">{{ act.desc }}</h6>
+                                <span class="small text-muted">{{ act.time|timesince }} ago</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="text-muted mb-3"><i class="fa-solid fa-hourglass-empty fs-2"></i></div>
+                    <p class="text-secondary mb-0">No recent activity found. Upload notes to get started!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

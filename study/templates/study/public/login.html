@@ -1,0 +1,68 @@
+{% extends 'study/layouts/base.html' %}
+
+{% block title %}Sign In - AI Study Buddy{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%); min-height: 80vh; display: flex; align-items: center;">
+    <div class="container animated-fade-in">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="glass-card p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="bg-primary bg-opacity-20 d-inline-flex p-3 rounded-circle text-primary mb-3">
+                            <i class="fa-solid fa-lock fs-4"></i>
+                        </div>
+                        <h2 class="text-white fw-bold font-heading">Welcome Back</h2>
+                        <p class="text-secondary small">Access your workspace and study assets</p>
+                    </div>
+
+                    <form method="POST" action="{% url 'study:login' %}">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.username.id_for_label }}" class="form-label text-secondary small">Username or Email</label>
+                            <div class="position-relative">
+                                <span class="position-absolute top-50 translate-middle-y ps-3 text-muted">
+                                    <i class="fa-solid fa-user"></i>
+                                </span>
+                                <input type="text" name="username" class="form-control ps-5" placeholder="Enter username or email" required id="{{ form.username.id_for_label }}">
+                            </div>
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password.id_for_label }}" class="form-label text-secondary small">Password</label>
+                            <div class="position-relative">
+                                <span class="position-absolute top-50 translate-middle-y ps-3 text-muted">
+                                    <i class="fa-solid fa-key"></i>
+                                </span>
+                                <input type="password" name="password" class="form-control ps-5" placeholder="Enter password" required id="{{ form.password.id_for_label }}">
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input type="checkbox" name="remember_me" class="form-check-input" id="rememberMe">
+                                <label class="form-check-label text-secondary small" for="rememberMe">Remember Me</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-grad w-100 py-3 fs-6 mb-3">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Sign In
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <p class="small text-secondary mb-0">Don't have an account? <a href="{% url 'study:register' %}" class="text-primary text-decoration-none fw-semibold">Sign Up</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

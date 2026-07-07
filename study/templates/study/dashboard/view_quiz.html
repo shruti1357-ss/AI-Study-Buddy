@@ -1,0 +1,248 @@
+{% extends 'study/layouts/dashboard_base.html' %}
+
+{% block title %}Practice Quiz - AI Study Buddy{% endblock %}
+{% block header_title %}Practice Quiz{% endblock %}
+
+{% block workspace_content %}
+<div class="row justify-content-center animated-fade-in">
+    <div class="col-lg-8">
+        <!-- Header Details Card -->
+        <div class="glass-card mb-4 d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-25 px-2.5 py-1.5 rounded mb-2 uppercase small">
+                    {{ quiz.difficulty }} Mode
+                </span>
+                <h3 class="text-white font-heading mb-1">{{ quiz.notes.title }} Quiz</h3>
+                <p class="text-secondary small mb-0"><i class="fa-solid fa-circle-question text-warning me-1"></i> Total: {{ quiz.num_questions }} Multiple Choice Questions</p>
+            </div>
+            <div>
+                <a href="{% url 'study:quiz_generator' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Quizzes
+                </a>
+            </div>
+        </div>
+
+        <!-- Quiz Container Form -->
+        <div id="quiz-workspace">
+            {% for q in quiz.questions_data %}
+                <div class="glass-card mb-4 question-card" id="q-block-{{ forloop.index }}" data-correct="{{ q.answer }}">
+                    <h5 class="text-white mb-3 d-flex gap-2">
+                        <span>{{ forloop.index }}.</span>
+                        <span>{{ q.question }}</span>
+                    </h5>
+                    
+                    <div class="d-flex flex-column gap-2.5">
+                        {% for opt in q.options %}
+                            <div class="option-row p-3 rounded-3 border border-secondary border-opacity-25 bg-dark bg-opacity-40 d-flex align-items-center cursor-pointer" onclick="selectOption('{{ forloop.parentloop.index }}', 'opt-{{ forloop.parentloop.index }}-{{ forloop.index }}', '{{ opt|escapejs }}')" id="opt-{{ forloop.parentloop.index }}-{{ forloop.index }}">
+                                <div class="custom-radio me-3 rounded-circle border border-secondary" style="width: 18px; height: 18px;"></div>
+                                <span class="text-secondary option-text">{{ opt }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Actions -->
+            <div class="d-flex justify-content-between align-items-center glass-card mt-4 mb-5">
+                <button type="button" class="btn btn-secondary-grad" onclick="resetQuiz()">
+                    <i class="fa-solid fa-rotate-left me-1"></i> Reset Quiz
+                </button>
+                <button type="button" class="btn btn-primary-grad" id="submit-quiz-btn" onclick="gradeQuiz()">
+                    <i class="fa-solid fa-circle-check me-1"></i> Submit Answers
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Overlay Card (Hidden by Default) -->
+        <div class="glass-card text-center py-5 mb-5 d-none animated-fade-in" id="results-card" style="border: 2px solid var(--secondary);">
+            <div class="bg-secondary bg-opacity-20 d-inline-flex p-4 rounded-circle text-secondary mb-4">
+                <i class="fa-solid fa-trophy fs-1 text-gradient-secondary"></i>
+            </div>
+            <h2 class="text-white fw-bold font-heading mb-2">Quiz Completed!</h2>
+            <p class="text-secondary mb-4">Here is how you performed on this study set.</p>
+            
+            <div class="display-3 text-white fw-bold mb-4 font-heading" id="score-display">
+                0 / 0
+            </div>
+            
+            <div class="progress bg-dark bg-opacity-50 mx-auto mb-4 border border-secondary border-opacity-10" style="width: 80%; height: 20px; border-radius: 10px;">
+                <div class="progress-bar bg-gradient-secondary" role="progressbar" style="width: 0%;" id="progress-bar"></div>
+            </div>
+            
+            <h5 class="text-white mb-4" id="feedback-text">Excellent job!</h5>
+            
+            <div class="d-flex justify-content-center gap-3">
+                <button type="button" class="btn btn-secondary-grad" onclick="resetQuiz()">
+                    Try Again
+                </button>
+                <a href="{% url 'study:quiz_generator' %}" class="btn btn-outline-light">
+                    Build Another Quiz
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cursor-pointer {
+        cursor: pointer;
+    }
+    .option-row {
+        transition: all 0.2s;
+    }
+    .option-row:hover:not(.graded) {
+        border-color: rgba(99, 102, 241, 0.5) !important;
+        background-color: rgba(99, 102, 241, 0.05) !important;
+    }
+    .option-row.selected {
+        border-color: var(--primary) !important;
+        background-color: rgba(99, 102, 241, 0.1) !important;
+    }
+    .option-row.selected .custom-radio {
+        border-color: var(--primary) !important;
+        background-color: var(--primary) !important;
+        box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
+    }
+    /* Correct styling */
+    .option-row.correct-answer {
+        border-color: #10b981 !important;
+        background-color: rgba(16, 185, 129, 0.15) !important;
+    }
+    .option-row.correct-answer .option-text {
+        color: #10b981 !important;
+        font-weight: 500;
+    }
+    .option-row.correct-answer .custom-radio {
+        border-color: #10b981 !important;
+        background-color: #10b981 !important;
+    }
+    /* Incorrect styling */
+    .option-row.incorrect-answer {
+        border-color: #ef4444 !important;
+        background-color: rgba(239, 68, 68, 0.15) !important;
+    }
+    .option-row.incorrect-answer .option-text {
+        color: #ef4444 !important;
+    }
+    .option-row.incorrect-answer .custom-radio {
+        border-color: #ef4444 !important;
+        background-color: #ef4444 !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Store user selections: { questionIndex: selectedOptionText }
+    let selections = {};
+    let isGraded = false;
+
+    function selectOption(qIdx, rowId, optionText) {
+        if (isGraded) return; // Disable changes after grading
+
+        // Clear selection from other options in this question
+        const qBlock = document.getElementById(`q-block-${qIdx}`);
+        const optionRows = qBlock.getElementsByClassName('option-row');
+        for (let row of optionRows) {
+            row.classList.remove('selected');
+        }
+
+        // Add selection to active row
+        const activeRow = document.getElementById(rowId);
+        activeRow.classList.add('selected');
+
+        // Store selection
+        selections[qIdx] = optionText;
+    }
+
+    function gradeQuiz() {
+        if (isGraded) return;
+
+        // Check if all questions are answered
+        const questionCards = document.getElementsByClassName('question-card');
+        const totalQs = questionCards.length;
+        const answeredCount = Object.keys(selections).length;
+
+        if (answeredCount < totalQs) {
+            alert("Please answer all questions before submitting.");
+            return;
+        }
+
+        isGraded = true;
+        let correctCount = 0;
+
+        // Grade each question card
+        for (let idx = 1; idx <= totalQs; idx++) {
+            const card = document.getElementById(`q-block-${idx}`);
+            const correctAnswer = card.getAttribute('data-correct');
+            const selectedAnswer = selections[idx];
+
+            const optionRows = card.getElementsByClassName('option-row');
+            for (let row of optionRows) {
+                row.classList.add('graded'); // Mark as graded
+                const optText = row.querySelector('.option-text').textContent.trim();
+
+                // Highlight correct answer
+                if (optText === correctAnswer) {
+                    row.classList.add('correct-answer');
+                }
+                
+                // Highlight incorrect choice
+                if (optText === selectedAnswer && selectedAnswer !== correctAnswer) {
+                    row.classList.add('incorrect-answer');
+                }
+            }
+
+            if (selectedAnswer === correctAnswer) {
+                correctCount++;
+            }
+        }
+
+        // Hide submit button, show results
+        document.getElementById('submit-quiz-btn').disabled = true;
+        
+        const percentage = Math.round((correctCount / totalQs) * 100);
+        document.getElementById('score-display').textContent = `${correctCount} / ${totalQs}`;
+        document.getElementById('progress-bar').style.width = `${percentage}%`;
+        
+        let feedback = "";
+        if (percentage === 100) {
+            feedback = "Wow! Perfect score! You've mastered these notes.";
+        } else if (percentage >= 80) {
+            feedback = "Great job! You have a solid grasp of the content.";
+        } else if (percentage >= 50) {
+            feedback = "Good effort! Review the notes and try again to improve.";
+        } else {
+            feedback = "Keep studying! Try rereading the materials and retake the quiz.";
+        }
+        document.getElementById('feedback-text').textContent = feedback;
+        
+        // Show results card and scroll to it
+        const resultsCard = document.getElementById('results-card');
+        resultsCard.classList.remove('d-none');
+        resultsCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+        selections = {};
+        isGraded = false;
+        
+        // Reset option styling
+        const optionRows = document.getElementsByClassName('option-row');
+        for (let row of optionRows) {
+            row.className = "option-row p-3 rounded-3 border border-secondary border-opacity-25 bg-dark bg-opacity-40 d-flex align-items-center cursor-pointer";
+        }
+        
+        // Enable submit button
+        document.getElementById('submit-quiz-btn').disabled = false;
+        
+        // Hide results card
+        document.getElementById('results-card').classList.add('d-none');
+        
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+{% endblock %}

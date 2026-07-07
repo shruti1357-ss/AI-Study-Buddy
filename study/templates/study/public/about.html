@@ -1,0 +1,72 @@
+{% extends 'study/layouts/base.html' %}
+
+{% block title %}About - AI Study Buddy{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 40%);">
+    <div class="container py-4 animated-fade-in">
+        <div class="text-center mb-5 max-width-800 mx-auto">
+            <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill mb-3">Our Mission</span>
+            <h1 class="display-4 text-white fw-bold font-heading">Reimagining How Students Learn</h1>
+            <p class="lead text-secondary">AI Study Buddy is an intelligent companion that converts passive textbooks and lecture notes into interactive, self-paced study modules.</p>
+        </div>
+
+        <!-- Mission & Vision -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="glass-card h-100">
+                    <h3 class="text-white mb-3"><i class="fa-solid fa-bullseye text-primary me-2"></i>Our Mission</h3>
+                    <p class="text-secondary mb-0">Our mission is to democratize personalized education. By using advanced large language models, we aim to give every student in the world a dedicated, highly knowledgeable private tutor that understands their specific textbooks and syllabus materials without any external noise or distractions.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="glass-card h-100">
+                    <h3 class="text-white mb-3"><i class="fa-solid fa-eye text-gradient-secondary me-2"></i>Our Vision</h3>
+                    <p class="text-secondary mb-0">We envision a future where studying is active, engaging, and outcome-oriented. Instead of spending hours summarizing and writing flashcards manually, students can utilize AI to handle the prep-work, leaving more time for actual comprehension, self-testing, and critical thinking.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Core Benefits -->
+        <div class="glass-card py-5 px-4 mb-5">
+            <h3 class="text-white text-center font-heading mb-5">Why Choose AI Study Buddy?</h3>
+            <div class="row g-4">
+                <div class="col-md-4 text-center">
+                    <div class="bg-primary bg-opacity-20 d-inline-flex p-3 rounded-circle text-primary mb-3">
+                        <i class="fa-solid fa-clock-rotate-left fs-4"></i>
+                    </div>
+                    <h5 class="text-white mb-2">Save Hours of Prep</h5>
+                    <p class="text-secondary small">Automatically parse and synthesize long PDFs and Word files, extracting summaries and terms in under 10 seconds.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="bg-secondary bg-opacity-20 d-inline-flex p-3 rounded-circle text-secondary mb-3">
+                        <i class="fa-solid fa-brain fs-4"></i>
+                    </div>
+                    <h5 class="text-white mb-2">Better Retention</h5>
+                    <p class="text-secondary small">Utilize scientific active recall and space repetition methodologies through structured flashcards and difficulty-tuned practice quizzes.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="bg-warning bg-opacity-20 d-inline-flex p-3 rounded-circle text-warning mb-3">
+                        <i class="fa-solid fa-shield-halved fs-4"></i>
+                    </div>
+                    <h5 class="text-white mb-2">Safe & Focused AI</h5>
+                    <p class="text-secondary small">Our chatbot is constrained to your uploaded notes, ensuring the responses are highly relevant and free of general web hallucination.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tech Stack Used -->
+        <div class="text-center">
+            <h3 class="text-white font-heading mb-4">Powered by Modern Technologies</h3>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <span class="badge bg-dark border border-secondary border-opacity-50 text-light px-3 py-2 rounded"><i class="fa-brands fa-python text-warning me-1"></i> Python</span>
+                <span class="badge bg-dark border border-secondary border-opacity-50 text-light px-3 py-2 rounded"><i class="fa-solid fa-cubes text-info me-1"></i> Django</span>
+                <span class="badge bg-dark border border-secondary border-opacity-50 text-light px-3 py-2 rounded"><i class="fa-brands fa-bootstrap text-purple me-1" style="color: #7952b3;"></i> Bootstrap 5</span>
+                <span class="badge bg-dark border border-secondary border-opacity-50 text-light px-3 py-2 rounded"><i class="fa-solid fa-database text-success me-1"></i> SQLite</span>
+                <span class="badge bg-dark border border-secondary border-opacity-50 text-light px-3 py-2 rounded"><i class="fa-solid fa-brain text-gradient-primary me-1"></i> Gemini AI API</span>
+                <span class="badge bg-dark border border-secondary border-opacity-50 text-light px-3 py-2 rounded"><i class="fa-solid fa-file-pdf text-danger me-1"></i> PyPDF / Docx</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

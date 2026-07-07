@@ -1,0 +1,109 @@
+{% extends 'study/layouts/dashboard_base.html' %}
+
+{% block title %}My Profile - AI Study Buddy{% endblock %}
+{% block header_title %}Student Profile{% endblock %}
+
+{% block workspace_content %}
+<div class="row g-4 animated-fade-in">
+    <!-- User Stats Summary Card Column -->
+    <div class="col-lg-4">
+        <div class="glass-card text-center py-5">
+            <!-- Profile Avatar Display -->
+            <div class="position-relative d-inline-block mb-4">
+                {% if user.userprofile.profile_picture %}
+                    <img src="{{ user.userprofile.profile_picture.url }}" alt="Avatar" class="profile-avatar-lg">
+                {% else %}
+                    <div class="profile-avatar-lg mx-auto bg-gradient-primary d-flex align-items-center justify-content-center text-white fw-bold display-4">
+                        {{ user.first_name|default:user.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <h4 class="text-white fw-bold mb-1">{{ user.first_name }} {{ user.last_name }}</h4>
+            <p class="text-secondary small mb-3">@{{ user.username }}</p>
+            <span class="badge badge-glow-indigo px-2.5 py-1.5 rounded-pill mb-4 small">
+                <i class="fa-solid fa-calendar-days me-1 text-primary"></i> Joined: {{ user.userprofile.join_date|date:"F Y" }}
+            </span>
+            
+            <!-- Statistics Panel Grid -->
+            <div class="row g-2 border-top border-secondary border-opacity-25 pt-4 px-3">
+                <div class="col-4 border-end border-secondary border-opacity-25">
+                    <h5 class="text-white fw-bold mb-0">{{ notes_count }}</h5>
+                    <span class="text-muted small-text">Notes</span>
+                </div>
+                <div class="col-4 border-end border-secondary border-opacity-25">
+                    <h5 class="text-white fw-bold mb-0">{{ quizzes_count }}</h5>
+                    <span class="text-muted small-text">Quizzes</span>
+                </div>
+                <div class="col-4">
+                    <h5 class="text-white fw-bold mb-0">{{ flashcards_count }}</h5>
+                    <span class="text-muted small-text">Cards</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit profile form Column -->
+    <div class="col-lg-8">
+        <div class="glass-card">
+            <h4 class="text-white mb-4"><i class="fa-solid fa-user-pen text-primary me-2"></i>Update Profile Details</h4>
+            
+            <form method="POST" enctype="multipart/form-data" class="needs-validation">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label text-secondary small">First Name</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label text-secondary small">Last Name</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Email Address</label>
+                    <input type="email" class="form-control text-secondary" value="{{ user.email }}" disabled style="cursor: not-allowed; opacity: 0.6;">
+                    <span class="form-text text-muted small-text">Email address changes require contacting support.</span>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.profile_picture.id_for_label }}" class="form-label text-secondary small">Profile Picture</label>
+                    {{ form.profile_picture }}
+                    {% if form.profile_picture.errors %}
+                        <div class="text-danger small mt-1">{{ form.profile_picture.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.bio.id_for_label }}" class="form-label text-secondary small">Bio / Study Goals</label>
+                    {{ form.bio }}
+                    {% if form.bio.errors %}
+                        <div class="text-danger small mt-1">{{ form.bio.errors.0 }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <button type="submit" class="btn btn-primary-grad px-4 py-2.5">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .small-text {
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock %}

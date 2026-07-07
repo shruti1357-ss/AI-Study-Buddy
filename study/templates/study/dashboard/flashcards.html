@@ -1,0 +1,185 @@
+{% extends 'study/layouts/dashboard_base.html' %}
+
+{% block title %}Flashcards - AI Study Buddy{% endblock %}
+{% block header_title %}Study Flashcards{% endblock %}
+
+{% block workspace_content %}
+<div class="row g-4 animated-fade-in">
+    <!-- Selection Form Panel -->
+    <div class="col-lg-4">
+        <div class="glass-card">
+            <h4 class="text-white mb-3"><i class="fa-solid fa-layer-group text-primary me-2"></i>Select Study Notes</h4>
+            <p class="text-secondary small mb-4">Choose a set of notes to load or generate high-quality AI study flashcards.</p>
+            
+            <form method="GET" action="{% url 'study:flashcards' %}">
+                <div class="mb-4">
+                    <label for="note-select" class="form-label text-secondary small">Study Notes</label>
+                    <select name="note" id="note-select" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Choose Notes --</option>
+                        {% for note in notes_list %}
+                            <option value="{{ note.id }}" {% if selected_note.id == note.id %}selected{% endif %}>{{ note.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+            
+            {% if selected_note and flashcard_deck %}
+                <div class="border-top border-secondary border-opacity-25 pt-3 mt-3">
+                    <h6 class="text-white mb-3">Study Controls:</h6>
+                    <div class="d-flex flex-column gap-2 small text-secondary">
+                        <div><span class="badge bg-dark border border-secondary border-opacity-50 text-light me-2">Spacebar</span> Flip Card</div>
+                        <div><span class="badge bg-dark border border-secondary border-opacity-50 text-light me-2">&larr; / &rarr;</span> Prev / Next Card</div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Flashcards Display Panel -->
+    <div class="col-lg-8">
+        {% if selected_note %}
+            {% if flashcard_deck %}
+                <div class="glass-card text-center py-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary border-opacity-10 px-2">
+                        <span class="small text-muted"><i class="fa-solid fa-graduation-cap text-secondary me-1"></i> Deck: {{ selected_note.title }}</span>
+                        <a href="{% url 'study:flashcards' %}?note={{ selected_note.id }}&regenerate=true" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i> Re-generate AI Cards
+                        </a>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress bg-dark bg-opacity-50 mx-auto mb-4" style="width: 80%; height: 8px; border-radius: 4px; border: 1px solid var(--border-color);">
+                        <div class="progress-bar bg-gradient-secondary" role="progressbar" style="width: 0%; transition: width 0.3s;" id="deck-progress"></div>
+                    </div>
+
+                    <!-- 3D Flippable Card -->
+                    <div class="flashcard-container my-5" onclick="flipActiveCard()">
+                        <div class="flashcard-inner" id="flashcard-widget">
+                            <!-- Front (Question) -->
+                            <div class="flashcard-front">
+                                <span class="badge badge-glow-amber mb-3 px-2.5 py-1.5 uppercase small">Question</span>
+                                <h4 class="text-white font-heading px-3" id="front-text">Question loading...</h4>
+                                <span class="small text-muted mt-4"><i class="fa-solid fa-arrow-pointer me-1"></i> Click card to show answer</span>
+                            </div>
+                            <!-- Back (Answer) -->
+                            <div class="flashcard-back">
+                                <span class="badge badge-glow-indigo mb-3 px-2.5 py-1.5 uppercase small">Answer</span>
+                                <p class="fs-5 px-3 leading-relaxed" id="back-text">Answer loading...</p>
+                                <span class="small text-muted mt-4"><i class="fa-solid fa-arrow-pointer me-1"></i> Click card to show question</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="d-flex justify-content-center align-items-center gap-4 mt-4 mb-3">
+                        <button type="button" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;" onclick="prevCard()">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <span class="text-white fw-medium" id="card-counter">0 / 0</span>
+                        <button type="button" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;" onclick="nextCard()">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Loader while generating -->
+                <div class="glass-card py-5 text-center">
+                    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5 class="text-white">Formulating Flashcards</h5>
+                    <p class="text-secondary small mb-0">Gemini AI is analyzing paragraphs to generate study flashcards. Please hold on...</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <!-- Default placeholder state -->
+            <div class="glass-card py-5 text-center">
+                <div class="text-muted mb-3"><i class="fa-solid fa-layer-group fs-1 text-secondary"></i></div>
+                <h5 class="text-white">No Notes Selected</h5>
+                <p class="text-secondary small mb-0">Select notes from the sidebar to load or generate flashcard sets.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if flashcard_deck %}
+<script>
+    // Load the deck JSON data safely injected via Django templates JSON filter
+    const deckData = {{ flashcard_deck.questions_answers_data|safe }};
+    
+    let currentIndex = 0;
+    const totalCards = deckData.length;
+
+    // Load first card details
+    function loadCard(index) {
+        if(totalCards === 0) return;
+
+        // Reset flip state before loading content
+        const cardWidget = document.getElementById('flashcard-widget');
+        cardWidget.classList.remove('flipped');
+        
+        // Timeout to load contents to avoid flipping spoilers
+        setTimeout(() => {
+            document.getElementById('front-text').textContent = deckData[index].question;
+            document.getElementById('back-text').textContent = deckData[index].answer;
+            document.getElementById('card-counter').textContent = `${index + 1} / ${totalCards}`;
+            
+            // Calculate progress bar width
+            const progressPct = ((index + 1) / totalCards) * 100;
+            document.getElementById('deck-progress').style.width = `${progressPct}%`;
+        }, 150);
+    }
+
+    function flipActiveCard() {
+        const cardWidget = document.getElementById('flashcard-widget');
+        cardWidget.classList.toggle('flipped');
+    }
+
+    function nextCard() {
+        if (currentIndex < totalCards - 1) {
+            currentIndex++;
+            loadCard(currentIndex);
+        } else {
+            // Loop back to beginning
+            currentIndex = 0;
+            loadCard(currentIndex);
+        }
+    }
+
+    function prevCard() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            loadCard(currentIndex);
+        } else {
+            // Loop to end
+            currentIndex = totalCards - 1;
+            loadCard(currentIndex);
+        }
+    }
+
+    // Keyboard controls
+    document.addEventListener('keydown', (e) => {
+        // Spacebar flips card
+        if (e.code === 'Space') {
+            e.preventDefault(); // Stop default page scrolling
+            flipActiveCard();
+        }
+        // Left arrow - previous
+        if (e.key === 'ArrowLeft') {
+            prevCard();
+        }
+        // Right arrow - next
+        if (e.key === 'ArrowRight') {
+            nextCard();
+        }
+    });
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCard(currentIndex);
+    });
+</script>
+{% endif %}
+{% endblock %}

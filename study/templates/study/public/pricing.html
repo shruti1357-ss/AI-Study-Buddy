@@ -1,0 +1,168 @@
+{% extends 'study/layouts/base.html' %}
+
+{% block title %}Pricing Plans - AI Study Buddy{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background: radial-gradient(circle at 90% 80%, rgba(20, 184, 166, 0.1) 0%, transparent 40%);">
+    <div class="container py-4 animated-fade-in">
+        <!-- Hero Title -->
+        <div class="text-center mb-5 max-width-800 mx-auto">
+            <span class="badge badge-glow-teal px-3 py-2 rounded-pill mb-3">Plans & Pricing</span>
+            <h1 class="display-4 text-white fw-bold font-heading">Simple, Transparent Pricing</h1>
+            <p class="lead text-secondary">Choose the right plan to accelerate your learning. Free to start, upgrade anytime.</p>
+        </div>
+
+        <!-- Pricing Cards -->
+        <div class="row g-4 justify-content-center align-items-stretch mb-5">
+            <!-- Free Plan -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 d-flex flex-column justify-content-between p-4">
+                    <div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-heading mb-1">Free Plan</h4>
+                            <p class="text-secondary small">Essential features for casual studying.</p>
+                            <h2 class="text-white fw-bold mt-3">$0 <span class="fs-6 fw-normal text-muted">/ month</span></h2>
+                        </div>
+                        <hr class="border-secondary border-opacity-25 my-4">
+                        <ul class="list-unstyled d-flex flex-column gap-3 small text-secondary mb-5">
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Up to 3 study note uploads</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Standard PDF/DOCX parsing</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Standard AI Summary generation</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> 10 quiz questions per note</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> 15 active recall flashcards</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Basic chatbot support</li>
+                        </ul>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <button class="btn btn-outline-light w-100 py-2.5 rounded-3" disabled>Current Plan</button>
+                    {% else %}
+                        <a href="{% url 'study:register' %}" class="btn btn-outline-light w-100 py-2.5 rounded-3">Get Started</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Pro Plan (Popular) -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 d-flex flex-column justify-content-between p-4 position-relative border-primary" style="border: 2px solid var(--primary) !important; box-shadow: var(--shadow-glow);">
+                    <div class="position-absolute top-0 start-50 translate-middle">
+                        <span class="badge bg-primary px-3 py-1.5 rounded-pill text-white uppercase small font-heading">Most Popular</span>
+                    </div>
+                    <div>
+                        <div class="mb-4 pt-2">
+                            <h4 class="text-white font-heading mb-1">Pro Student</h4>
+                            <p class="text-secondary small">Complete toolkit for serious students.</p>
+                            <h2 class="text-white fw-bold mt-3 text-gradient-primary">$9.99 <span class="fs-6 fw-normal text-muted">/ month</span></h2>
+                        </div>
+                        <hr class="border-secondary border-opacity-25 my-4">
+                        <ul class="list-unstyled d-flex flex-column gap-3 small text-secondary mb-5">
+                            <li><i class="fa-solid fa-circle-check text-primary me-2"></i> <strong>Unlimited</strong> note uploads</li>
+                            <li><i class="fa-solid fa-circle-check text-primary me-2"></i> High-speed priority parsing</li>
+                            <li><i class="fa-solid fa-circle-check text-primary me-2"></i> Comprehensive detailed AI summaries</li>
+                            <li><i class="fa-solid fa-circle-check text-primary me-2"></i> Unlimited quiz generation</li>
+                            <li><i class="fa-solid fa-circle-check text-primary me-2"></i> Unlimited 3D flashcard decks</li>
+                            <li><i class="fa-solid fa-circle-check text-primary me-2"></i> Priority isolated AI chatbot</li>
+                            <li><i class="fa-solid fa-circle-check text-primary me-2"></i> Advanced dashboard analytics</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'study:register' %}" class="btn btn-primary-grad w-100 py-2.5 rounded-3">Go Pro Now</a>
+                </div>
+            </div>
+
+            <!-- Institution Plan -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 d-flex flex-column justify-content-between p-4">
+                    <div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-heading mb-1">Institution</h4>
+                            <p class="text-secondary small">For study groups, classes, or institutions.</p>
+                            <h2 class="text-white fw-bold mt-3">$49.99 <span class="fs-6 fw-normal text-muted">/ month</span></h2>
+                        </div>
+                        <hr class="border-secondary border-opacity-25 my-4">
+                        <ul class="list-unstyled d-flex flex-column gap-3 small text-secondary mb-5">
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Up to 10 user workspaces</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> All Pro student features included</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Collaborative study modules</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Shareable summaries & flashcard decks</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Institution analytics dashboard</li>
+                            <li><i class="fa-solid fa-circle-check text-secondary me-2"></i> Dedicated support channel</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'study:contact' %}" class="btn btn-outline-light w-100 py-2.5 rounded-3">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-8">
+                <h3 class="text-white text-center font-heading mb-4">Frequently Asked Questions</h3>
+                <div class="accordion accordion-flush" id="pricingFAQ">
+                    <!-- FAQ 1 -->
+                    <div class="accordion-item bg-transparent border-bottom border-secondary border-opacity-25">
+                        <h2 class="accordion-header" id="faq-heading-1">
+                            <button class="accordion-button collapsed bg-transparent text-white font-heading px-0 py-3" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-1" aria-expanded="false" aria-controls="faq-collapse-1">
+                                Can I cancel my subscription at any time?
+                            </button>
+                        </h2>
+                        <div id="faq-collapse-1" class="accordion-collapse collapse" aria-labelledby="faq-heading-1" data-bs-parent="#pricingFAQ">
+                            <div class="accordion-body px-0 text-secondary small">
+                                Yes, absolutely! You can cancel or downgrade your Pro plan at any time through your Profile Billing dashboard. You will retain access to Pro features until the end of your billing cycle.
+                            </div>
+                        </div>
+                    </div>
+                    <!-- FAQ 2 -->
+                    <div class="accordion-item bg-transparent border-bottom border-secondary border-opacity-25">
+                        <h2 class="accordion-header" id="faq-heading-2">
+                            <button class="accordion-button collapsed bg-transparent text-white font-heading px-0 py-3" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-2" aria-expanded="false" aria-controls="faq-collapse-2">
+                                Is there a size limit for note uploads?
+                            </button>
+                        </h2>
+                        <div id="faq-collapse-2" class="accordion-collapse collapse" aria-labelledby="faq-heading-2" data-bs-parent="#pricingFAQ">
+                            <div class="accordion-body px-0 text-secondary small">
+                                Free users can upload files up to 5MB in size. Pro users enjoy larger file uploads of up to 25MB per document. Supported formats are PDF and DOCX.
+                            </div>
+                        </div>
+                    </div>
+                    <!-- FAQ 3 -->
+                    <div class="accordion-item bg-transparent border-bottom border-secondary border-opacity-25">
+                        <h2 class="accordion-header" id="faq-heading-3">
+                            <button class="accordion-button collapsed bg-transparent text-white font-heading px-0 py-3" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-3" aria-expanded="false" aria-controls="faq-collapse-3">
+                                How does the AI chatbot avoid hallucinations?
+                            </button>
+                        </h2>
+                        <div id="faq-collapse-3" class="accordion-collapse collapse" aria-labelledby="faq-heading-3" data-bs-parent="#pricingFAQ">
+                            <div class="accordion-body px-0 text-secondary small">
+                                Our AI system uses strict contextual scoping. When you query the chatbot, our backend sends the extracted text database of your notes directly as context for the Gemini AI. The AI is specifically instructed to *only* answer questions from the notes context and declare if the answers are not found, preventing general web errors.
+                            </div>
+                        </div>
+                    </div>
+                    <!-- FAQ 4 -->
+                    <div class="accordion-item bg-transparent">
+                        <h2 class="accordion-header" id="faq-heading-4">
+                            <button class="accordion-button collapsed bg-transparent text-white font-heading px-0 py-3" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-4" aria-expanded="false" aria-controls="faq-collapse-4">
+                                Are my uploaded documents safe?
+                            </button>
+                        </h2>
+                        <div id="faq-collapse-4" class="accordion-collapse collapse" aria-labelledby="faq-heading-4" data-bs-parent="#pricingFAQ">
+                            <div class="accordion-body px-0 text-secondary small">
+                                Yes, privacy and security are our top priorities. Your documents are stored securely and parsed locally on our backend. We do not sell your data or use your documents to train general models. Only you have access to your uploaded files inside your dashboard.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Custom Accordion Styling Overrides -->
+<style>
+    .accordion-button:not(.collapsed) {
+        color: var(--primary) !important;
+        box-shadow: none !important;
+    }
+    .accordion-button::after {
+        filter: invert(1);
+    }
+</style>
+{% endblock %}

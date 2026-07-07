@@ -1,0 +1,215 @@
+{% extends 'study/layouts/base.html' %}
+{% load static %}
+
+{% block title %}AI Study Buddy - Your Intelligent AI-Powered Study Assistant{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="position-relative py-5 overflow-hidden d-flex align-items-center" style="min-height: 85vh; background: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%), radial-gradient(circle at 10% 80%, rgba(20, 184, 166, 0.1) 0%, transparent 40%);">
+    <div class="container animated-fade-in">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 text-center text-lg-start">
+                <span class="badge badge-glow-indigo px-3 py-2 rounded-pill mb-3">
+                    <i class="fa-solid fa-sparkles me-1 text-warning"></i> Next-Gen Student Tools
+                </span>
+                <h1 class="display-3 text-white fw-bold lh-sm mb-3 font-heading">
+                    Supercharge Your Learning with <span class="text-gradient-primary">AI Study Buddy</span>
+                </h1>
+                <p class="lead text-secondary mb-4 fs-5">
+                    Upload your study notes (PDF/DOCX) and let our advanced Gemini AI instantly extract key concepts, generate summaries, design quizzes, formulate flashcards, and clear your doubts in real-time.
+                </p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-3">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'study:dashboard' %}" class="btn btn-primary-grad btn-lg px-4 py-3">
+                            <i class="fa-solid fa-gauge me-2"></i> Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'study:register' %}" class="btn btn-primary-grad btn-lg px-4 py-3">
+                            <i class="fa-solid fa-user-plus me-2"></i> Register for Free
+                        </a>
+                        <a href="{% url 'study:login' %}" class="btn btn-outline-light btn-lg px-4 py-3">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="position-relative d-inline-block">
+                    <!-- Decorative back glow -->
+                    <div class="position-absolute bg-gradient-primary rounded-circle blur-3xl opacity-20" style="width: 400px; height: 400px; top: -50px; left: -50px; filter: blur(60px); z-index: -1;"></div>
+                    <!-- Hero dashboard image -->
+                    <img src="{% static 'images/hero_illustration.png' %}" alt="AI Study Buddy Dashboard" class="img-fluid rounded-4 shadow-lg border border-secondary border-opacity-10" style="max-height: 410px; box-shadow: 0 15px 35px rgba(99, 102, 241, 0.2) !important;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-dark bg-opacity-50 border-top border-bottom border-secondary border-opacity-10">
+    <div class="container py-4">
+        <div class="text-center mb-5 max-width-600 mx-auto">
+            <h2 class="h1 text-white fw-bold font-heading mb-3">AI-Powered Features for Smarter Study</h2>
+            <p class="text-secondary">Transform passive reading into active learning. AI Study Buddy provides all the academic tools you need to excel in your coursework.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <!-- Summary Feature -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 text-center text-sm-start">
+                    <div class="d-inline-flex p-3 rounded-3 mb-4" style="background: rgba(99, 102, 241, 0.15); color: #818cf8;">
+                        <i class="fa-solid fa-file-invoice fs-3"></i>
+                    </div>
+                    <h4 class="text-white mb-2 font-heading">Smart Summaries</h4>
+                    <p class="text-secondary mb-0">Generate short and detailed summaries, key bullet points, and definitions of important concepts from your uploaded materials in seconds.</p>
+                </div>
+            </div>
+            <!-- Quiz Feature -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 text-center text-sm-start">
+                    <div class="d-inline-flex p-3 rounded-3 mb-4" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+                        <i class="fa-solid fa-circle-question fs-3"></i>
+                    </div>
+                    <h4 class="text-white mb-2 font-heading">Quiz Builder</h4>
+                    <p class="text-secondary mb-0">Test your mastery of any topic. Custom design quizzes of 5, 10, or 20 questions across Easy, Medium, and Hard difficulty levels.</p>
+                </div>
+            </div>
+            <!-- Flashcard Feature -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 text-center text-sm-start">
+                    <div class="d-inline-flex p-3 rounded-3 mb-4" style="background: rgba(20, 184, 166, 0.15); color: #2dd4bf;">
+                        <i class="fa-solid fa-clone fs-3"></i>
+                    </div>
+                    <h4 class="text-white mb-2 font-heading">Flip Flashcards</h4>
+                    <p class="text-secondary mb-0">Enhance active recall. Automatically produce study flashcards with interactive double-sided 3D flipping animation blocks.</p>
+                </div>
+            </div>
+            <!-- Chatbot Feature -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 text-center text-sm-start">
+                    <div class="d-inline-flex p-3 rounded-3 mb-4" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee;">
+                        <i class="fa-solid fa-robot fs-3"></i>
+                    </div>
+                    <h4 class="text-white mb-2 font-heading">AI Study Chatbot</h4>
+                    <p class="text-secondary mb-0">Have questions? Query our doubt-solving chatbot. It analyzes your notes context to give precise, highly-accurate replies.</p>
+                </div>
+            </div>
+            <!-- File Parser -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 text-center text-sm-start">
+                    <div class="d-inline-flex p-3 rounded-3 mb-4" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">
+                        <i class="fa-solid fa-file-pdf fs-3"></i>
+                    </div>
+                    <h4 class="text-white mb-2 font-heading">PDF & Word Parser</h4>
+                    <p class="text-secondary mb-0">No copy-pasting required. Upload native PDFs or Microsoft Word documents (.docx), and our system extracts structural text content instantly.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 position-relative" style="background: radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);">
+    <div class="container py-4">
+        <div class="text-center mb-5 max-width-600 mx-auto">
+            <h2 class="h1 text-white fw-bold font-heading mb-3">Simple 3-Step Success</h2>
+            <p class="text-secondary">AI Study Buddy simplifies prep-work so you can focus on mastering the concepts.</p>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="px-3">
+                    <div class="bg-gradient-primary rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold fs-4 mb-4" style="width: 60px; height: 60px; box-shadow: 0 4px 15px rgba(99,102,241,0.4);">1</div>
+                    <h4 class="text-white mb-2">Upload Material</h4>
+                    <p class="text-secondary">Drag and drop your syllabus documents, textbook chapters, or lecture notes in PDF or DOCX format.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="px-3">
+                    <div class="bg-gradient-secondary rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold fs-4 mb-4" style="width: 60px; height: 60px; box-shadow: 0 4px 15px rgba(20,184,166,0.4);">2</div>
+                    <h4 class="text-white mb-2">Choose Your Tool</h4>
+                    <p class="text-secondary">Select whether you want to read AI summaries, generate practice quizzes, review flashcards, or chat with the bot.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="px-3">
+                    <div class="bg-gradient-primary rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold fs-4 mb-4" style="width: 60px; height: 60px; box-shadow: 0 4px 15px rgba(168,85,247,0.4);">3</div>
+                    <h4 class="text-white mb-2">Ace Your Exams</h4>
+                    <p class="text-secondary">Test your comprehension, clear doubts instantly, and score higher with targeted, personalized revision content.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="py-5 bg-dark bg-opacity-50 border-top border-bottom border-secondary border-opacity-10">
+    <div class="container py-4">
+        <div class="text-center mb-5 max-width-600 mx-auto">
+            <h2 class="h1 text-white fw-bold font-heading mb-3">Loved by Students</h2>
+            <p class="text-secondary">Here is what students and lifelong learners say about their AI Study Buddy experience.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="glass-card h-100 d-flex flex-column justify-content-between">
+                    <p class="text-secondary italic mb-4">"The AI chatbot is a lifesaver. I uploaded my 80-page biology syllabus, and I can ask it specific exam questions. It answers instantly based only on my text!"</p>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 45px; height: 45px;">AM</div>
+                        <div>
+                            <h6 class="text-white mb-0">Alex Mercer</h6>
+                            <span class="small text-muted">Pre-Med Student</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card h-100 d-flex flex-column justify-content-between">
+                    <p class="text-secondary italic mb-4">"Generating custom quizzes with four options has changed how I revise for history. I can test my knowledge at hard levels, and the UI scores it on the spot."</p>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-gradient-secondary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 45px; height: 45px;">SP</div>
+                        <div>
+                            <h6 class="text-white mb-0">Sarah Patel</h6>
+                            <span class="small text-muted">History Major</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card h-100 d-flex flex-column justify-content-between">
+                    <p class="text-secondary italic mb-4">"I use the flashcard generator to study on my phone. The 3D flip card effect works smoothly on mobile, making active recall studies very engaging."</p>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 45px; height: 45px;">JK</div>
+                        <div>
+                            <h6 class="text-white mb-0">Julian K.</h6>
+                            <span class="small text-muted">Computer Science Student</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Section -->
+<section class="py-5 text-center position-relative">
+    <div class="container py-5">
+        <div class="glass-card bg-gradient-primary border-0 py-5 px-4 rounded-4 shadow-lg overflow-hidden position-relative">
+            <!-- Decorative circle shapes -->
+            <div class="position-absolute bg-white opacity-10 rounded-circle" style="width: 200px; height: 200px; top: -50px; right: -50px;"></div>
+            <div class="position-absolute bg-white opacity-5 rounded-circle" style="width: 300px; height: 300px; bottom: -100px; left: -100px;"></div>
+            
+            <div class="position-relative z-1 max-width-600 mx-auto text-center">
+                <h2 class="display-5 text-white fw-bold font-heading mb-3">Ready to Study Smarter?</h2>
+                <p class="text-white text-opacity-75 lead mb-4">Join thousands of students leveraging Gemini AI to accelerate their learning curve, summarize notes, and ace exams.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'study:dashboard' %}" class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-semibold text-primary shadow-sm hover-scale">
+                        Enter Workspace <i class="fa-solid fa-circle-arrow-right ms-1"></i>
+                    </a>
+                {% else %}
+                    <a href="{% url 'study:register' %}" class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-semibold text-primary shadow-sm hover-scale">
+                        Register Account <i class="fa-solid fa-circle-arrow-right ms-1"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

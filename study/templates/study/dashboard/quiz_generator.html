@@ -1,0 +1,119 @@
+{% extends 'study/layouts/dashboard_base.html' %}
+
+{% block title %}Quiz Generator - AI Study Buddy{% endblock %}
+{% block header_title %}Practice Quizzes{% endblock %}
+
+{% block workspace_content %}
+<div class="row g-4 animated-fade-in">
+    <!-- Quiz Selector Options Card -->
+    <div class="col-lg-5">
+        <div class="glass-card">
+            <h4 class="text-white mb-3"><i class="fa-solid fa-circle-question text-warning me-2"></i>Create Practice Quiz</h4>
+            <p class="text-secondary small mb-4">Generate multiple choice quizzes directly from your uploaded notes to test your understanding.</p>
+            
+            <form method="POST" action="{% url 'study:quiz_generator' %}">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="id_note" class="form-label text-secondary small">Select Study Notes</label>
+                    <select name="note" id="id_note" class="form-select" required>
+                        <option value="">-- Choose Notes --</option>
+                        {% for note in notes_list %}
+                            <option value="{{ note.id }}">{{ note.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Number of Questions</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check flex-fill p-0">
+                            <input type="radio" class="btn-check" name="num_questions" id="q5" value="5" checked>
+                            <label class="btn btn-outline-secondary w-100 py-2" for="q5">5 Qs</label>
+                        </div>
+                        <div class="form-check flex-fill p-0">
+                            <input type="radio" class="btn-check" name="num_questions" id="q10" value="10">
+                            <label class="btn btn-outline-secondary w-100 py-2" for="q10">10 Qs</label>
+                        </div>
+                        <div class="form-check flex-fill p-0">
+                            <input type="radio" class="btn-check" name="num_questions" id="q20" value="20">
+                            <label class="btn btn-outline-secondary w-100 py-2" for="q20">20 Qs</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label text-secondary small">Difficulty Level</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check flex-fill p-0">
+                            <input type="radio" class="btn-check" name="difficulty" id="diff_easy" value="Easy">
+                            <label class="btn btn-outline-success w-100 py-2" for="diff_easy">Easy</label>
+                        </div>
+                        <div class="form-check flex-fill p-0">
+                            <input type="radio" class="btn-check" name="difficulty" id="diff_med" value="Medium" checked>
+                            <label class="btn btn-outline-warning w-100 py-2" for="diff_med">Medium</label>
+                        </div>
+                        <div class="form-check flex-fill p-0">
+                            <input type="radio" class="btn-check" name="difficulty" id="diff_hard" value="Hard">
+                            <label class="btn btn-outline-danger w-100 py-2" for="diff_hard">Hard</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary-grad w-100 py-2.5">
+                    <i class="fa-solid fa-lightbulb me-1"></i> Generate AI Quiz
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Past Quizzes List Card -->
+    <div class="col-lg-7">
+        <div class="glass-card">
+            <h4 class="text-white mb-4"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Past Quizzes</h4>
+            
+            {% if past_quizzes %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle border-secondary border-opacity-10 mb-0">
+                        <thead>
+                            <tr class="text-secondary border-bottom border-secondary border-opacity-25 small">
+                                <th scope="col" class="py-3">Source Notes</th>
+                                <th scope="col" class="py-3">Questions</th>
+                                <th scope="col" class="py-3">Difficulty</th>
+                                <th scope="col" class="py-3 text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for quiz in past_quizzes %}
+                                <tr class="border-bottom border-secondary border-opacity-10">
+                                    <td class="py-3 fw-medium text-white truncate-text" style="max-width: 200px;">
+                                        <i class="fa-solid fa-circle-question text-warning me-2"></i>
+                                        {{ quiz.notes.title }}
+                                    </td>
+                                    <td class="py-3 text-secondary">{{ quiz.num_questions }} Questions</td>
+                                    <td class="py-3">
+                                        <span class="badge {% if quiz.difficulty == 'Easy' %}bg-success{% elif quiz.difficulty == 'Medium' %}bg-warning{% else %}bg-danger{% endif %} bg-opacity-25 text-{% if quiz.difficulty == 'Easy' %}success{% elif quiz.difficulty == 'Medium' %}warning{% else %}danger{% endif %} border border-{% if quiz.difficulty == 'Easy' %}success{% elif quiz.difficulty == 'Medium' %}warning{% else %}danger{% endif %} border-opacity-25 px-2.5 py-1.5 rounded uppercase small">
+                                            {{ quiz.difficulty }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 text-end">
+                                        <a href="{% url 'study:view_quiz' quiz.id %}" class="btn btn-sm btn-outline-primary">
+                                            Practice <i class="fa-solid fa-chevron-right ms-1"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="text-muted mb-3"><i class="fa-solid fa-hourglass-empty fs-1 text-secondary"></i></div>
+                    <h5 class="text-white">No Quizzes Found</h5>
+                    <p class="text-secondary small mb-0">Select notes and click "Generate AI Quiz" to build one.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

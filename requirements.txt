@@ -1,0 +1,6 @@
+Django>=4.2,<5.1
+google-generativeai
+python-docx
+pypdf
+python-dotenv
+Pillow
